@@ -404,6 +404,11 @@ body.hm1 #hot .hm i{animation:none}
   .tile b{font-size:18px}.tile .tn{padding:8px 10px 10px}.tile .tl{font-size:60px}
 }
 @supports not (aspect-ratio:1/1){.tile .ti,#grid .ph{height:0;padding-bottom:75%}}
+
+/* ===== hover photo swap: the second photo REPLACES the first (no see-through ghosting) ===== */
+.ph img{transition:transform .4s,opacity .35s}
+@media (hover:hover){.card:hover .ph.has2 img:first-child{opacity:0;transform:none}}
+@media (hover:none){.card:hover .alt2{opacity:0}.card:hover .ph img:first-child{transform:none}}
 </style>
 </head>
 <body class="splashing">
@@ -504,7 +509,7 @@ function build(q=""){
   pages.push({k:"back"});
   $("#tabs").innerHTML=pages.map(p=>p.k==="cat"?`<button type="button" data-go="${pages.indexOf(p)}" data-ci="${p.ci}" style="--acc:${ACC[p.ci%ACC.length]}">${esc(p.c.name)}<small>${p.n}</small></button>`:"").join("")+'<button type="button" id="tabmore" aria-label="Show all categories" aria-expanded="false" hidden>&#9662;</button>';tabFit();
 }
-const card=p=>`<article class="card"><div class="ph" data-open="${esc(p.id)}" tabindex="0" role="button" aria-label="View ${esc(p.name)}">${p.images&&p.images[0]?`${timg(p.images[0],p.name)}${p.images[1]?`${timg(p.images[1],"","class=\"alt2\"")}`:""}`:"No photo yet"}${p.illustrative&&p.images&&p.images[0]?'<span class="ill">Illustrative photo</span>':""}</div>
+const card=p=>`<article class="card"><div class="ph${p.images&&p.images[1]?" has2":""}" data-open="${esc(p.id)}" tabindex="0" role="button" aria-label="View ${esc(p.name)}">${p.images&&p.images[0]?`${timg(p.images[0],p.name)}${p.images[1]?`${timg(p.images[1],"","class=\"alt2\"")}`:""}`:"No photo yet"}${p.illustrative&&p.images&&p.images[0]?'<span class="ill">Illustrative photo</span>':""}</div>
 <div class="info">${mdl(p)?`<span class="plate">${esc(mdl(p))}</span>`:""}<h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>${(p.specs||[]).length?`<ul class="sp">${p.specs.slice(0,3).map(x=>`<li>${x.l?esc(x.l)+": ":""}${esc(x.v)}</li>`).join("")}</ul>`:""}
 <div class="row">${price(p)}<a class="btn" href="${wa(p)}" target="_blank" rel="noopener">Enquire</a>${qbtn(p.id)}</div></div></article>`;
 
