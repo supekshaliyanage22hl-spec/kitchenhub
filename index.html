@@ -155,7 +155,7 @@ footer a{color:#fff}
 </head>
 <body>
 <div id="bgs" aria-hidden="true"></div>
-<nav><img data-logo alt="The Kitchen Hub"><a href="#about">About</a><a href="#planning" id="nplan" hidden>Planning</a><a href="#fabrication" id="nfab" hidden>Fabrication</a><a href="#work" id="nwork" hidden>Projects</a><a href="#offer">What we offer</a><a href="#contact">Contact</a><a class="btn" href="catalogue.html">View catalogue</a></nav>
+<nav><img data-logo alt="The Kitchen Hub"><a href="#about">About</a><a href="#work" id="nwork" hidden>Projects</a><a href="#planning" id="nplan" hidden>Planning</a><a href="#fabrication" id="nfab" hidden>Fabrication</a><a href="#offer">What we offer</a><a href="#contact">Contact</a><a class="btn" href="catalogue.html">View catalogue</a></nav>
 
 <header id="home" data-bg="home"><div class="w">
   <img class="hl" data-logo alt="The Kitchen Hub">
@@ -171,6 +171,8 @@ footer a{color:#fff}
   <ul class="cov rv" id="cov"></ul>
 </div></section>
 
+<section id="work" data-bg="work" hidden><div class="w"><h2 id="wt"></h2><p id="wp" style="max-width:60ch;color:#CBD1D6"></p><div id="wf"></div><div class="pj" id="pj"></div></div></section>
+
 <section id="planning" data-bg="plan" hidden><div class="w">
   <h2 id="plant"></h2><p id="planx" class="svt"></p>
   <div class="svc"><ol class="steps rv" id="plans"></ol><div class="rv"><h3>What you receive</h3><ul class="tick" id="planl"></ul></div></div>
@@ -184,8 +186,6 @@ footer a{color:#fff}
   <div id="fabp"></div>
   <p class="more"><a class="btn" id="fabcta" href="#contact" rel="noopener">Ask about custom equipment</a></p>
 </div></section>
-
-<section id="work" data-bg="work" hidden><div class="w"><h2 id="wt"></h2><p id="wp" style="max-width:60ch;color:#CBD1D6"></p><div id="wf"></div><div class="pj" id="pj"></div></div></section>
 
 <section id="offer" data-bg="offer"><div class="w"><h2>What we offer</h2><div class="chips" id="tiles"></div><p class="more"><a class="btn" href="catalogue.html">See the full catalogue</a></p></div></section>
 
@@ -274,7 +274,7 @@ function tiles(c,p){
 async function pages(t,q){let o=[],tot=Infinity;while(o.length<tot){const r=await fetch(`${CFG.SUPABASE_URL}/rest/v1/${t}?${q}&limit=1000&offset=${o.length}`,{headers:{apikey:CFG.SUPABASE_KEY,Authorization:"Bearer "+CFG.SUPABASE_KEY,Prefer:"count=exact"}});if(!r.ok)throw 0;const a=await r.json(),m=/\/(\d+)$/.exec(r.headers.get("content-range")||"");tot=m?+m[1]:(a.length<1000?o.length+a.length:Infinity);if(!a.length)break;o=o.concat(a)}return o}
 
 /* ---- section backgrounds that change while scrolling ---- */
-const BG=["home","about","plan","fab","work","offer","contact"];let bsig="",bcur=-1;
+const BG=["home","about","work","plan","fab","offer","contact"];let bsig="",bcur=-1;
 function bgs(){
   const u=BG.map(k=>v("bg_"+k)||v("wallpaper")),sig=u.join("|");if(sig===bsig)return;bsig=sig;
   const box=$("#bgs");box.innerHTML="";
