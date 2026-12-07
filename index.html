@@ -131,11 +131,31 @@ footer a{color:#fff}
 .ct{position:absolute;right:10px;bottom:8px;background:rgba(0,0,0,.65);font-size:12px;padding:2px 9px;border-radius:10px}
 .th{display:flex;gap:8px;overflow-x:auto}.th img{width:72px;height:54px;object-fit:cover;border:2px solid transparent;border-radius:4px;cursor:pointer;flex:none}.th img.on{border-color:var(--flame)}
 #pd h3{font-size:34px}#pd p{margin:0;color:#D5DBDF}#pd dl{margin:0}
+
+/* ---- kitchen planning + fabrication sections ---- */
+#planning,#fabrication{padding:56px 0;scroll-margin-top:70px}
+.svt{max-width:64ch;color:#CBD1D6;font-size:18px}
+.svc{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin:26px 0;align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;background:rgba(18,18,20,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-left:4px solid var(--flame);border-radius:8px}
+.steps .sn{flex:none;width:34px;height:34px;border-radius:50%;background:var(--flame);color:var(--on);font:700 18px "Barlow Condensed",sans-serif;display:grid;place-items:center}
+.steps b{display:block;font:700 22px "Barlow Condensed",sans-serif;line-height:1.1}
+.steps li div span{color:#CBD1D6;font-size:15px}
+.svc h3{font-size:26px;margin:0}
+.tick{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.tick li{position:relative;padding:9px 14px 9px 38px;background:rgba(18,18,20,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:8px}
+.tick li::before{content:"";position:absolute;left:15px;top:50%;width:9px;height:9px;translate:0 -50%;rotate:45deg;background:var(--flame);border-radius:2px}
+.fnote{color:#CBD1D6;font-style:italic;margin:12px 0 0}
+#planp h3,#fabp h3{font-size:28px;margin:30px 0 12px}
+.pj.mini{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:230px}
+.pj.mini .pc,.pj.mini .pc:nth-child(4n+1),.pj.mini .pc:nth-child(4n){grid-column:auto;grid-row:auto}
+.cap{position:absolute;left:10px;bottom:10px;z-index:2;background:rgba(0,0,0,.72);color:#fff;font-size:13px;padding:4px 11px;border-radius:999px}
+@media(max-width:760px){.svc{grid-template-columns:1fr}#planning,#fabrication{padding:40px 0}}
 </style>
 </head>
 <body>
 <div id="bgs" aria-hidden="true"></div>
-<nav><img data-logo alt="The Kitchen Hub"><a href="#about">About</a><a href="#work" id="nwork" hidden>Projects</a><a href="#offer">What we offer</a><a href="#contact">Contact</a><a class="btn" href="catalogue.html">View catalogue</a></nav>
+<nav><img data-logo alt="The Kitchen Hub"><a href="#about">About</a><a href="#planning" id="nplan" hidden>Planning</a><a href="#fabrication" id="nfab" hidden>Fabrication</a><a href="#work" id="nwork" hidden>Projects</a><a href="#offer">What we offer</a><a href="#contact">Contact</a><a class="btn" href="catalogue.html">View catalogue</a></nav>
 
 <header id="home" data-bg="home"><div class="w">
   <img class="hl" data-logo alt="The Kitchen Hub">
@@ -149,6 +169,20 @@ footer a{color:#fff}
 <section id="about" data-bg="about"><div class="w g2">
   <div class="gl rv"><h2>About us</h2><div id="ab"></div></div>
   <ul class="cov rv" id="cov"></ul>
+</div></section>
+
+<section id="planning" data-bg="plan" hidden><div class="w">
+  <h2 id="plant"></h2><p id="planx" class="svt"></p>
+  <div class="svc"><ol class="steps rv" id="plans"></ol><div class="rv"><h3>What you receive</h3><ul class="tick" id="planl"></ul></div></div>
+  <div id="planp"></div>
+  <p class="more"><a class="btn" id="plancta" href="#contact" rel="noopener">Plan your kitchen with us</a></p>
+</div></section>
+
+<section id="fabrication" data-bg="fab" hidden><div class="w">
+  <h2 id="fabt"></h2><p id="fabx" class="svt"></p>
+  <div class="svc"><div class="rv"><h3>What we make</h3><ul class="tick" id="fabl"></ul><p class="fnote" id="fabn"></p></div><ol class="steps rv" id="fabs"></ol></div>
+  <div id="fabp"></div>
+  <p class="more"><a class="btn" id="fabcta" href="#contact" rel="noopener">Ask about custom equipment</a></p>
 </div></section>
 
 <section id="work" data-bg="work" hidden><div class="w"><h2 id="wt"></h2><p id="wp" style="max-width:60ch;color:#CBD1D6"></p><div id="wf"></div><div class="pj" id="pj"></div></div></section>
@@ -172,7 +206,7 @@ footer a{color:#fff}
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const D={...{"facebook": "https://www.facebook.com/kitchenhubbranch", "c_hero_title": "Everything you need to build the perfect kitchen, and beyond", "c_hero_text": "Cooking essentials, bakery tools, hotel supplies and complete kitchen interiors, all in one place in Unawatuna.", "c_stats": "40 | Hotels\n30 | Bakeries\n15 | Restaurants\n60 | Kitchen interiors", "c_about": "Welcome to The Kitchen Hub, your one-stop destination for everything your kitchen needs. From everyday cooking essentials and professional bakery tools to complete kitchen interiors and premium hotel supplies, we bring quality, function and style together in one place.\nWhether you are a home baker, a seasoned chef or running a hospitality business, we help you find exactly what you need to create, cook and serve with confidence. If it is not in our collection, our team will source it for you.\nOur mission is simple: to make every kitchen smarter, more efficient and more inspiring.", "c_cover": "Commercial kitchen equipment | Ranges, fryers, ovens, chillers and more\nBakery equipment | Mixers, ovens and professional tools\nHotel and restaurant supplies | Cutlery, tableware and serving\nKitchen interiors | Complete layouts, planned and installed", "c_work_title": "Our projects", "c_work_text": "A selection of kitchens we have equipped and built. Tap a project to see more photos."},phone:"+94 91 222 4922 | +94 76 4875 776",address:"149, Matara Rd, Unawatuna",email:"contact@kitchenhubb.lk",accent:"#FDB515",dim:"55",logo:"logo.png",wallpaper:"wallpaper.jpg"};
+const D={...{"c_plan_title": "Kitchen planning", "c_plan_text": "We plan commercial kitchens around how your team really works, from receiving and storage to prep, cooking, plating and washing. You get a clear layout, an equipment list and drawings your builder can price.", "c_plan_steps": "Brief | We learn your menu, daily volume, space and budget\nLayout | A workflow-based plan for receiving, storage, prep, cooking, plating and washing\nEquipment | Equipment chosen and scheduled to suit your menu and utilities\nDrawings and 3D | Plans, elevations and 3D views, so you can see it before it is built\nDelivery | Supply, fabrication, installation and handover", "c_plan_list": "2D layout plans\n3D views\nEquipment schedule\nPower, water, gas and drainage points\nElevations and details", "c_fab_title": "Equipment fabrication", "c_fab_text": "Made-to-measure stainless steel equipment, built to your drawings or site measurements, in exactly the size and shape your kitchen needs.", "c_fab_steps": "Measure and design | Site measurements and drawings you approve\nCut and form | Sheets cut and bent to size\nWeld and finish | Welded, ground and polished\nFit and install | Delivered, levelled and installed on site", "c_fab_list": "Work tables\nDish tables and sinks\nCabinets and shelving\nExhaust hoods\nMobile carts and trolleys\nChef counters and serving lines\nEquipment stands\nPot racks", "c_fab_note": "Food-grade stainless steel, in thicknesses and finishes chosen to suit each job."},...{"facebook": "https://www.facebook.com/kitchenhubbranch", "c_hero_title": "Everything you need to build the perfect kitchen, and beyond", "c_hero_text": "Cooking essentials, bakery tools, hotel supplies and complete kitchen interiors, all in one place in Unawatuna.", "c_stats": "40 | Hotels\n30 | Bakeries\n15 | Restaurants\n60 | Kitchen interiors", "c_about": "Welcome to The Kitchen Hub, your one-stop destination for everything your kitchen needs. From everyday cooking essentials and professional bakery tools to complete kitchen interiors and premium hotel supplies, we bring quality, function and style together in one place.\nWhether you are a home baker, a seasoned chef or running a hospitality business, we help you find exactly what you need to create, cook and serve with confidence. If it is not in our collection, our team will source it for you.\nOur mission is simple: to make every kitchen smarter, more efficient and more inspiring.", "c_cover": "Commercial kitchen equipment | Ranges, fryers, ovens, chillers and more\nBakery equipment | Mixers, ovens and professional tools\nHotel and restaurant supplies | Cutlery, tableware and serving\nKitchen interiors | Complete layouts, planned and installed", "c_work_title": "Our projects", "c_work_text": "A selection of kitchens we have equipped and built. Tap a project to see more photos."},phone:"+94 91 222 4922 | +94 76 4875 776",address:"149, Matara Rd, Unawatuna",email:"contact@kitchenhubb.lk",accent:"#FDB515",dim:"55",logo:"logo.png",wallpaper:"wallpaper.jpg"};
 let S={};try{S=JSON.parse(localStorage.getItem("khs1")||"{}")||{}}catch(e){}
 const v=k=>(S[k]||"").trim()||D[k]||"";
 const wa=()=>(S.whatsapp||CFG.WHATSAPP||"").replace(/\D/g,"");
@@ -201,7 +235,7 @@ function apply(){
   $("#cl").innerHTML=rows.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("");
   const u=mapSrc();if($("#map").getAttribute("src")!==u)$("#map").src=u;
   $("#ft").textContent=`© ${new Date().getFullYear()} ${co}${v("tagline")?" | "+v("tagline"):CFG.TAGLINE?" | "+CFG.TAGLINE:""}`;
-  document.title=`${co} | Kitchen equipment, bakery tools and interiors in Unawatuna`;fl();texts();bgs();
+  document.title=`${co} | Kitchen equipment, bakery tools and interiors in Unawatuna`;fl();texts();bgs();svcCta();
 }
 function fl(){
   const t=`Hi, I'd like to get in touch.\n\n${$("#fm").value.trim()}${$("#fn").value.trim()?"\n\nName: "+$("#fn").value.trim():""}${$("#fp").value.trim()?"\nPhone: "+$("#fp").value.trim():""}`;
@@ -212,14 +246,24 @@ function fl(){
 const lines=x=>String(x||"").split(/\n/).map(y=>y.trim()).filter(Boolean);
 const pair=l=>{const i=l.indexOf("|");return i<0?[l,""]:[l.slice(0,i).trim(),l.slice(i+1).trim()]};
 let tsig="";
+function svcCta(){const n=wa(),m={plancta:"Hi, I'd like to talk about planning my kitchen.",fabcta:"Hi, I'd like a quote for custom stainless steel equipment."};
+  Object.keys(m).forEach(id=>{const a=$("#"+id);if(a&&n){a.href=`https://wa.me/${n}?text=${encodeURIComponent(m[id])}`;a.target="_blank"}})}
+const saved=k=>!!(S[k]||"").trim();
 function texts(){
-  const sig=JSON.stringify(["c_hero_title","c_hero_text","c_stats","c_about","c_cover","c_work_title","c_work_text"].map(v));if(sig===tsig)return;tsig=sig;
+  const sig=JSON.stringify(["c_hero_title","c_hero_text","c_stats","c_about","c_cover","c_work_title","c_work_text","c_plan_title","c_plan_text","c_plan_steps","c_plan_list","c_fab_title","c_fab_text","c_fab_steps","c_fab_list","c_fab_note"].map(v).concat([saved("c_plan_text"),saved("c_fab_text")]));if(sig===tsig)return;tsig=sig;
   $("#hh").textContent=v("c_hero_title");$("#hp").textContent=v("c_hero_text");
   $("#sg").innerHTML=lines(v("c_stats")).slice(0,4).map(l=>{const [n,x]=pair(l),k=parseInt(n,10),ok=!isNaN(k);return `<div><b${ok?` data-n="${k}"`:""}>${ok?0:esc(n)}</b><span>${esc(x)}</span></div>`}).join("");
   $("#sg").querySelectorAll("[data-n]").forEach(el=>co?co.observe(el):count(el));
   $("#ab").innerHTML=lines(v("c_about")).map(x=>`<p>${esc(x)}</p>`).join("");
   $("#cov").innerHTML=lines(v("c_cover")).map(l=>{const [a,b]=pair(l);return `<li>${esc(a)}${b?`<small>${esc(b)}</small>`:""}</li>`}).join("");
   $("#wt").textContent=v("c_work_title");$("#wp").textContent=v("c_work_text");
+  [["plan","planning","c_plan"],["fab","fabrication","c_fab"]].forEach(([k,id,p])=>{
+    const on=saved(p+"_text")||saved(p+"_title");$("#"+id).hidden=!on;$("#n"+k).hidden=!on;if(!on)return;
+    $("#"+k+"t").textContent=v(p+"_title");$("#"+k+"x").textContent=v(p+"_text");
+    $("#"+k+"s").innerHTML=lines(v(p+"_steps")).map((l,i)=>{const [a,b]=pair(l);return `<li><span class="sn">${i+1}</span><div><b>${esc(a)}</b>${b?`<span>${esc(b)}</span>`:""}</div></li>`}).join("");
+    $("#"+k+"l").innerHTML=lines(v(p+"_list")).map(x=>`<li>${esc(x)}</li>`).join("");rv($("#"+id));
+  });
+  $("#fabn").textContent=v("c_fab_note");pick();
 }
 function tiles(c,p){
   const n={};(p||[]).forEach(x=>n[x.category_id]=(n[x.category_id]||0)+1);
@@ -230,11 +274,11 @@ function tiles(c,p){
 async function pages(t,q){let o=[],tot=Infinity;while(o.length<tot){const r=await fetch(`${CFG.SUPABASE_URL}/rest/v1/${t}?${q}&limit=1000&offset=${o.length}`,{headers:{apikey:CFG.SUPABASE_KEY,Authorization:"Bearer "+CFG.SUPABASE_KEY,Prefer:"count=exact"}});if(!r.ok)throw 0;const a=await r.json(),m=/\/(\d+)$/.exec(r.headers.get("content-range")||"");tot=m?+m[1]:(a.length<1000?o.length+a.length:Infinity);if(!a.length)break;o=o.concat(a)}return o}
 
 /* ---- section backgrounds that change while scrolling ---- */
-const BG=["home","about","work","offer","contact"];let bsig="",bcur=-1;
+const BG=["home","about","plan","fab","work","offer","contact"];let bsig="",bcur=-1;
 function bgs(){
   const u=BG.map(k=>v("bg_"+k)||v("wallpaper")),sig=u.join("|");if(sig===bsig)return;bsig=sig;
   const box=$("#bgs");box.innerHTML="";
-  u.forEach((x,i)=>{const d=document.createElement("div");d.className="bgl";d.style.backgroundImage=`url("${x.replace(/"/g,"%22")}")`;d.style.transformOrigin=["50% 50%","20% 30%","80% 40%","30% 80%","70% 30%"][i];box.appendChild(d);new Image().src=x});
+  u.forEach((x,i)=>{const d=document.createElement("div");d.className="bgl";d.style.backgroundImage=`url("${x.replace(/"/g,"%22")}")`;d.style.transformOrigin=["50% 50%","20% 30%","40% 70%","60% 20%","80% 40%","30% 80%","70% 30%"][i];box.appendChild(d);new Image().src=x});
   bcur=-1;pick();
 }
 function pick(){
@@ -246,20 +290,26 @@ let tk=false;addEventListener("scroll",()=>{if(tk)return;tk=true;requestAnimatio
 
 /* ---- projects ---- */
 let PJ=[],pf="",pi=0;
+function svcProjects(){[["plan","planning","Recent kitchen plans"],["fab","fabrication","Recent fabrication work"]].forEach(([k,s,h])=>{
+  const l=PJ.map((x,i)=>({x,i})).filter(o=>o.x.service===s||o.x.service==="both");
+  $("#"+k+"p").innerHTML=l.length?`<h3>${h}</h3><div class="pj mini">${l.map(({x,i})=>pcard(x,i)).join("")}</div>`:"";rv($("#"+k+"p"))})}
+function pcard(x,i){const im=x.images||[],m=[x.location,x.year].filter(Boolean).join(" · ");
+    return `<button type="button" class="pc rv" data-i="${i}">${im[0]?`<img loading="lazy" src="${esc(th(im[0]))}" data-f="${esc(im[0])}" onerror="this.onerror=null;this.src=this.dataset.f" alt="${esc(x.title)}">`:`<span class="pl">${esc(x.title.charAt(0))}</span>`}${x.kind?`<span class="pk">${esc(x.kind)}</span>`:""}${im.length>1?`<span class="pn">${im.length} photos</span>`:""}<span class="pi"><b>${esc(x.title)}</b>${m?`<span>${esc(m)}</span>`:""}<em>View project &rarr;</em></span></button>`}
 function pjDraw(){
   const kinds=[...new Set(PJ.map(x=>(x.kind||"").trim()).filter(Boolean))];
   $("#wf").innerHTML=kinds.length>1?[""].concat(kinds).map(k=>`<button type="button" data-f="${esc(k)}" class="${k===pf?"on":""}">${k?esc(k):"All"}</button>`).join(""):"";
-  $("#pj").innerHTML=PJ.map((x,i)=>({x,i})).filter(o=>!pf||(o.x.kind||"").trim()===pf).map(({x,i})=>{const im=x.images||[],m=[x.location,x.year].filter(Boolean).join(" · ");
-    return `<button type="button" class="pc rv" data-i="${i}">${im[0]?`<img loading="lazy" src="${esc(th(im[0]))}" data-f="${esc(im[0])}" onerror="this.onerror=null;this.src=this.dataset.f" alt="${esc(x.title)}">`:`<span class="pl">${esc(x.title.charAt(0))}</span>`}${x.kind?`<span class="pk">${esc(x.kind)}</span>`:""}${im.length>1?`<span class="pn">${im.length} photos</span>`:""}<span class="pi"><b>${esc(x.title)}</b>${m?`<span>${esc(m)}</span>`:""}<em>View project &rarr;</em></span></button>`}).join("");
+  $("#pj").innerHTML=PJ.map((x,i)=>({x,i})).filter(o=>!pf||(o.x.kind||"").trim()===pf).map(({x,i})=>pcard(x,i)).join("");
   rv($("#pj"));
 }
 function pOpen(i){
   const x=PJ[i];if(!x)return;pi=i;const im=x.images||[],rows=[["Client",x.client],["Location",x.location],["Type",x.kind],["Year",x.year]].filter(r=>r[1]);
   $("#pd").innerHTML=`<div class="pdi"><button type="button" class="btn alt px" id="pdx">Close</button><div class="pm">${im[0]?`<img id="pdb" src="${esc(im[0])}" alt="${esc(x.title)}">`:""}${im.length>1?`<button type="button" class="ar l" data-s="-1" aria-label="Previous photo">&#8249;</button><button type="button" class="ar r" data-s="1" aria-label="Next photo">&#8250;</button><span class="ct" id="pdc">1 / ${im.length}</span>`:""}</div>${im.length>1?`<div class="th">${im.map((u,k)=>`<img src="${esc(th(u))}" data-k="${k}" class="${k?"":"on"}" alt="Photo ${k+1}">`).join("")}</div>`:""}<h3>${esc(x.title)}</h3>${rows.length?`<dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`:""}${lines(x.description).map(p=>`<p>${esc(p)}</p>`).join("")}<div><a class="btn" href="https://wa.me/${wa()}?text=${encodeURIComponent("Hi, I saw your "+x.title+" project and I'm planning something similar.")}" target="_blank" rel="noopener">Planning something similar? WhatsApp us</a></div></div>`;
-  pim=0;$("#pd").showModal();
+  pim=0;capInit();$("#pd").showModal();
 }
 let pim=0;
-function pShow(k){const im=(PJ[pi]||{}).images||[];if(im.length<2)return;pim=(k+im.length)%im.length;$("#pdb").src=im[pim];$("#pdc").textContent=`${pim+1} / ${im.length}`;document.querySelectorAll("#pd .th img").forEach((t,j)=>t.classList.toggle("on",j===pim))}
+function setCap(){const l=((PJ[pi]||{}).image_labels||[])[pim]||"",c=$("#pdl");if(c){c.textContent=l;c.hidden=!l}}
+function capInit(){const m=$("#pd .pm");if(!m)return;const c=document.createElement("span");c.className="cap";c.id="pdl";m.appendChild(c);setCap();const lb=(PJ[pi]||{}).image_labels||[];document.querySelectorAll("#pd .th img").forEach((t,k)=>{if(lb[k])t.title=lb[k]})}
+function pShow(k){const im=(PJ[pi]||{}).images||[];if(im.length<2)return;pim=(k+im.length)%im.length;$("#pdb").src=im[pim];$("#pdc").textContent=`${pim+1} / ${im.length}`;document.querySelectorAll("#pd .th img").forEach((t,j)=>t.classList.toggle("on",j===pim));setCap()}
 document.addEventListener("click",e=>{
   const t=e.target,c=t.closest&&t.closest(".pc");if(c)return pOpen(+c.dataset.i);
   if(t.closest&&t.closest("#wf")&&t.dataset.f!=null){pf=t.dataset.f;return pjDraw()}
@@ -276,7 +326,7 @@ rv(document);apply();
 (async()=>{
   if(!CFG.SUPABASE_URL)return tiles();
   api("settings","select=*").then(rows=>{S={};rows.forEach(r=>S[r.key]=r.value);try{localStorage.setItem("khs1",JSON.stringify(S))}catch(e){}apply()}).catch(()=>{});
-  pages("projects","select=*&order=sort,created_at.desc").then(r=>{PJ=r.filter(x=>x.active!==false);if(!PJ.length)return;$("#work").hidden=false;$("#nwork").hidden=false;pjDraw();pick()}).catch(()=>{});
+  pages("projects","select=*&order=sort,created_at.desc").then(r=>{PJ=r.filter(x=>x.active!==false);if(!PJ.length)return;$("#work").hidden=false;$("#nwork").hidden=false;pjDraw();svcProjects();pick()}).catch(()=>{});
   try{tiles(...await Promise.all([pages("categories","select=*&order=sort,name,id"),pages("products","select=category_id&order=id")]))}catch(e){tiles()}
 })();
 </script>
