@@ -409,6 +409,17 @@ body.hm1 #hot .hm i{animation:none}
 .ph img{transition:transform .4s,opacity .35s}
 @media (hover:hover){.card:hover .ph.has2 img:first-child{opacity:0;transform:none}}
 @media (hover:none){.card:hover .alt2{opacity:0}.card:hover .ph img:first-child{transform:none}}
+
+/* popup photo loading states */
+.lb .main img{z-index:1;transition:transform .25s,opacity .3s}
+.lb .main img.ld{opacity:0}
+.lb .main::after{content:"";position:absolute;inset:0;z-index:0;background:var(--ph,none) center/contain no-repeat;filter:blur(1.5px);transition:opacity .35s;pointer-events:none}
+.lb .main:not(.busy):not(.fail)::after{opacity:0}
+.lb .main .spin{display:none;position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid rgba(0,0,0,.15);border-top-color:var(--flame);border-radius:50%;z-index:2;animation:khspin .8s linear infinite}
+.lb .main.busy .spin{display:block}
+@keyframes khspin{to{rotate:360deg}}
+.lb .main .retry{display:none;position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:3;padding:10px 16px;border:0;border-radius:999px;background:var(--flame);color:var(--on);font-weight:600;cursor:pointer;max-width:90%}
+.lb .main.fail .retry{display:block}
 </style>
 </head>
 <body class="splashing">
@@ -558,12 +569,13 @@ function open(id,init){
   const p=DATA.prods.find(x=>x.id===id);if(!p)return;
   const im=p.images||[];lbU=im;lbI=0;
   $("#lb").innerHTML=`<div class="lb"><button class="btn alt x" id="cl">Close</button>
-  <div class="main">${im[0]?`<img id="big" src="${esc(im[0])}" alt="${esc(p.name)}">${im.length>1?'<button type="button" class="ar l" data-lb="-1" aria-label="Previous photo">&#8249;</button><button type="button" class="ar r" data-lb="1" aria-label="Next photo">&#8250;</button>':""}<span class="ct" id="ct">1 / ${im.length}</span>${p.illustrative?'<span class="ill">Illustrative photo</span>':""}`:"No photo yet"}</div>
-  ${im.length>1?`<div class="thumbs">${im.map((u,i)=>`<img src="${esc(u)}" class="${i?"":"on"}" alt="Photo ${i+1}">`).join("")}</div>`:""}
+  <div class="main">${im[0]?`<img id="big" class="ld" alt="${esc(p.name)}" fetchpriority="high" decoding="async"><span class="spin" aria-hidden="true"></span><button type="button" class="retry" id="retry">Photo did not load. Tap to retry</button>${im.length>1?'<button type="button" class="ar l" data-lb="-1" aria-label="Previous photo">&#8249;</button><button type="button" class="ar r" data-lb="1" aria-label="Next photo">&#8250;</button>':""}<span class="ct" id="ct">1 / ${im.length}</span>${p.illustrative?'<span class="ill">Illustrative photo</span>':""}`:"No photo yet"}</div>
+  ${im.length>1?`<div class="thumbs">${im.map((u,i)=>`<img src="${esc(th(u))}" data-f="${esc(u)}" onerror="this.onerror=null;this.src=this.dataset.f" class="${i?"":"on"}" alt="Photo ${i+1}">`).join("")}</div>`:""}
   ${im[0]&&CFG.IMGNOTE?`<p class="imgnote">${esc(CFG.IMGNOTE)}</p>`:""}
   ${mdl(p)?`<span class="plate">${esc(mdl(p))}</span>`:""}<h2>${esc(p.name)}</h2><p>${esc(p.description)}</p>
   <dl>${(p.specs||[]).map(x=>x.l?`<dt>${esc(x.l)}</dt><dd>${esc(x.v)}</dd>`:`<dd class="full">${esc(x.v)}</dd>`).join("")}</dl>
   <div class="row">${price(p)}${qbtn(p.id)}<a class="btn" href="${wa(p)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="btn alt" href="${mail(p)}">Email</a><button type="button" class="btn alt" data-share="${esc(p.id)}">Share link</button></div></div>`;
+  if(im[0])bigLoad(im[0]);
   try{init?history.replaceState(null,"","#product="+id):history.pushState(null,"","#product="+id);pushed=!init}catch(e){}
   document.title=p.name+" | "+CFG.COMPANY;
   $("#lb").showModal();
@@ -603,6 +615,20 @@ addEventListener("resize",()=>{const d=innerWidth>=900;if(d!==desk){const cur=pa
 /* ---- navigation, category colours, photo viewer ---- */
 const ACC=["var(--flame)"];
 let lbI=0,lbU=[];
+/* ---- popup photo: loads first (high priority), thumbnail shows instantly, retries by itself ---- */
+function bigLoad(u){
+  const b=$("#big");if(!b||!u)return;const m=b.parentNode;
+  b.classList.remove("zoom");b.classList.add("ld");m.classList.add("busy");m.classList.remove("fail");
+  m.style.setProperty("--ph",`url("${th(u).replace(/"/g,"%22")}")`);
+  b.dataset.u=u;b.dataset.try="0";
+  b.onload=()=>{m.classList.remove("busy","fail");b.classList.remove("ld");const n=lbU[(lbI+1)%lbU.length];if(n&&n!==u){const i=new Image();i.src=n}};
+  b.onerror=()=>{if(b.dataset.u!==u)return;const k=+b.dataset.try;
+    if(k<2){b.dataset.try=k+1;setTimeout(()=>{if(b.isConnected&&b.dataset.u===u)b.src=u+(u.includes("?")?"&":"?")+"r="+Date.now()},700*(k+1))}
+    else{m.classList.remove("busy");m.classList.add("fail")}};
+  b.fetchPriority="high";b.src=u;
+}
+$("#lb").addEventListener("click",e=>{if(e.target.id==="retry"){e.stopPropagation();const b=$("#big");if(b&&b.dataset.u)bigLoad(b.dataset.u)}});
+
 /* ---- shareable product links: catalogue.html#product=ID ---- */
 let PG=1,pushed=false,PID=(/product=([\w-]+)/.exec(location.hash)||[])[1]||null;
 const baseTitle=()=>`${CFG.COMPANY} | Commercial Kitchen Equipment Catalogue`;
@@ -632,7 +658,7 @@ function sync(v){
 function hashSpread(){const m=/page=(\d+)/.exec(location.hash);return m?spreadOf(Math.max(0,Math.min(pages.length-1,+m[1]-1))):0}
 function lbSet(i){
   if(lbU.length<2)return;lbI=(i+lbU.length)%lbU.length;
-  const b=$("#big");b.classList.remove("zoom");b.style.transformOrigin="";b.src=lbU[lbI];$("#ct").textContent=`${lbI+1} / ${lbU.length}`;
+  const b=$("#big");b.classList.remove("zoom");b.style.transformOrigin="";bigLoad(lbU[lbI]);$("#ct").textContent=`${lbI+1} / ${lbU.length}`;
   document.querySelectorAll(".thumbs img").forEach((t,k)=>t.classList.toggle("on",k===lbI));
 }
 $("#aL").onclick=()=>go(s-1);$("#aR").onclick=()=>go(s+1);$("#first").onclick=()=>go(0);
@@ -755,7 +781,7 @@ function fillContact(){
 }
 
 const th=u=>/\/product-images\//.test(u)&&!/\/brand\//.test(u)?u.replace(/\/([^\/]+)$/,"/t/$1"):u;
-const timg=(u,a,c)=>`<img ${c||""} loading="lazy" src="${esc(th(u))}" data-f="${esc(u)}" onerror="this.onerror=null;this.src=this.dataset.f" alt="${esc(a||"")}">`;
+const timg=(u,a,c)=>`<img ${c||""} loading="lazy" fetchpriority="${PID?"low":"auto"}" src="${esc(th(u))}" data-f="${esc(u)}" onerror="this.onerror=null;this.src=this.dataset.f" alt="${esc(a||"")}">`;
 const cget=()=>{try{const c=JSON.parse(localStorage.getItem("khc1"));return c&&c.cats&&c.prods?c:null}catch(e){return null}};
 function pre(){[s+1,s+2].forEach(n=>{if(n>=nS())return;pagesOf(n).forEach(i=>{const p=i!=null&&pages[i];if(p&&p.k==="prods")p.it.forEach(x=>{if(x.images&&x.images[0])new Image().src=th(x.images[0])})})})}
 const io="IntersectionObserver"in window&&!reduce?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"}):null;
