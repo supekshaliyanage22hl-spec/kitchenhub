@@ -84,6 +84,9 @@ h1{font-size:clamp(34px,5vw,56px)}h2{font-size:30px;margin:34px 0 12px;padding-b
 .gal figure{position:relative;margin:0;border-radius:8px;overflow:hidden;background:#111;border:1px solid var(--line)}
 .gal a{display:block}.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .5s}.gal a:hover img{transform:scale(1.05)}
 .gal figcaption{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;padding:3px 10px;border-radius:999px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair figure{position:relative;margin:0;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#111}
+.pair a{display:block}.pair img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.pair figcaption{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;padding:3px 10px;border-radius:999px}
 .cta{margin:34px 0 0;padding:22px;border:1px solid var(--line);border-left:5px solid var(--a);border-radius:8px;background:var(--card)}
 .btn{display:inline-block;padding:11px 20px;border-radius:6px;background:var(--a);color:#111;font-weight:600;text-decoration:none}
 .btn.alt{background:transparent;color:#fff;border:1px solid var(--line)}
@@ -102,6 +105,7 @@ dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh;
 .card .k{position:absolute;z-index:1;top:10px;left:10px;background:var(--a);color:#111;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;text-transform:uppercase}
 .flt{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.flt button{font:600 14px Barlow,sans-serif;padding:7px 16px;border-radius:999px;cursor:pointer;color:#fff;background:var(--card);border:1px solid var(--line)}
 .flt button.on{background:var(--a);color:#111;border-color:var(--a)}
+@media(max-width:520px){.pair{grid-template-columns:1fr}}
 @media(max-width:560px){.hero{aspect-ratio:4/3}.pn a{max-width:100%}h2{font-size:26px}}`;
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">`;
 const head = (up, title, desc, canon, img, type) => `<!DOCTYPE html>
@@ -126,6 +130,10 @@ function page(p, i) {
   const first = (p.description ? lines(p.description)[0] : "") || "";
   const desc = (first || `${svcOf(p).map(s => SV[s]).join(" and ") || "Kitchen project"}${p.location ? " in " + p.location : ""}${p.year ? " (" + p.year + ")" : ""} by ${company}.`).slice(0, 155);
   const fig = (u, k, cls) => `<figure class="${cls}" data-i="${k}"><a href="${esc(u)}" data-cap="${esc(lb[k] || "")}"><img ${k ? 'loading="lazy" ' : ""}decoding="async" src="${esc(k ? th(u) : u)}" data-f="${esc(u)}" onerror="this.onerror=null;this.src=this.dataset.f" alt="${esc(p.title + (lb[k] ? " - " + lb[k] : ""))}"></a>${lb[k] ? `<figcaption>${esc(lb[k])}</figcaption>` : ""}</figure>`;
+  const isDone = x => /finish|complete|final|install|built|result/i.test(x || ""), isPlan = x => /layout|plan|drawing|3d|render|design/i.test(x || "") && !isDone(x);
+  const pk = lb.findIndex((l, k) => im[k] && isPlan(l)), dk = lb.findIndex((l, k) => im[k] && isDone(l));
+  const pf = k => `<figure><a href="${esc(im[k])}" data-k="${k}"><img loading="lazy" decoding="async" src="${esc(th(im[k]))}" data-f="${esc(im[k])}" onerror="this.onerror=null;this.src=this.dataset.f" alt="${esc(p.title + " - " + lb[k])}"></a><figcaption>${esc(lb[k])}</figcaption></figure>`;
+  const pair = pk >= 0 && dk >= 0 && pk !== dk ? `<h2>From plan to kitchen</h2>\n<div class="pair">${pf(pk)}${pf(dk)}</div>\n` : "";
   const msg = encodeURIComponent(`Hi, I saw your ${p.title} project and I'm planning something similar.${site ? "\n" + url : ""}`);
   return head("../", `${p.title} | ${company}`, desc, site ? url : "", im[0] || "", "article") + `
 <body>
@@ -137,7 +145,7 @@ ${top("../")}
 <div style="height:18px"></div>
 ${im[0] ? fig(im[0], 0, "hero") : `<div class="hero"><span class="ph">${esc(p.title.charAt(0))}</span></div>`}
 ${lines(p.description).length ? `<div class="lead" style="margin-top:22px">${lines(p.description).map(x => `<p>${esc(x)}</p>`).join("")}</div>` : ""}
-${im.length > 1 ? `<h2>Photos</h2>\n<div class="gal">${im.slice(1).map((u, k) => fig(u, k + 1, "g")).join("")}</div>` : ""}
+${pair}${im.length > 1 ? `<h2>Photos</h2>\n<div class="gal">${im.slice(1).map((u, k) => fig(u, k + 1, "g")).join("")}</div>` : ""}
 <div class="cta"><h2 style="border:0;margin:0 0 6px;padding:0">Planning something similar?</h2><p style="margin:0 0 14px;color:#D5DBDF">Tell us about your kitchen and we will help you plan it.</p>${wa ? `<a class="btn" href="https://wa.me/${wa}?text=${msg}" rel="noopener">Chat with us on WhatsApp</a> ` : ""}<a class="btn alt" href="../projects.html">See all projects</a></div>
 <div class="pn">${prev ? `<a href="${prev._slug}.html"><small>&larr; Previous project</small>${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a href="${next._slug}.html" style="text-align:right"><small>Next project &rarr;</small>${esc(next.title)}</a>` : ""}</div>
 </main>
@@ -146,6 +154,7 @@ ${foot()}
 <script>(()=>{const f=[...document.querySelectorAll("figure[data-i] a")];if(!f.length)return;const d=document.getElementById("lb"),im=d.querySelector("img"),cp=d.querySelector(".c"),nn=d.querySelector(".n");let i=0;
 const show=n=>{i=(n+f.length)%f.length;im.src=f[i].href;cp.textContent=f[i].dataset.cap||"";nn.textContent=(i+1)+" / "+f.length};
 f.forEach((a,k)=>a.addEventListener("click",e=>{e.preventDefault();show(k);d.showModal()}));
+document.querySelectorAll("a[data-k]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();show(+a.dataset.k);d.showModal()}));
 d.querySelector(".x").onclick=()=>d.close();d.querySelector(".p").onclick=()=>show(i-1);d.querySelector(".nx").onclick=()=>show(i+1);
 d.addEventListener("click",e=>{if(e.target===d)d.close()});d.addEventListener("keydown",e=>{if(e.key==="ArrowRight")show(i+1);if(e.key==="ArrowLeft")show(i-1)})})();</script>
 </body>
@@ -181,6 +190,7 @@ mkdirSync(dir, {recursive: true});
 for (const f of readdirSync(dir)) if (f.endsWith(".html")) unlinkSync(join(dir, f));
 writeFileSync(join(dir, ".gitkeep"), "");
 list.forEach((p, i) => writeFileSync(join(dir, p._slug + ".html"), page(p, i)));
+writeFileSync(join(dir, "index.json"), JSON.stringify({pages: list.map(p => p._slug)}));
 writeFileSync(join(root, "projects.html"), index());
 console.log(`projects.html and ${list.length} project page${list.length === 1 ? "" : "s"} written`);
 
