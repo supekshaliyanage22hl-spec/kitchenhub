@@ -1,7 +1,7 @@
-name: Update catalogue pages
+name: Update catalogue and project pages
 
-# Rebuilds products.html, sitemap.xml and robots.txt from your Supabase products.
-# Runs every night, and whenever you press "Run workflow" (Actions tab) after editing products.
+# Rebuilds products.html, projects.html, the projects/ pages, sitemap.xml and robots.txt from your Supabase data.
+# Runs every night, and whenever you press "Run workflow" (Actions tab) after editing products or projects.
 on:
   schedule:
     - cron: "30 20 * * *"   # 20:30 UTC = 02:00 Sri Lanka time
@@ -19,9 +19,10 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/build-catalogue.mjs
+      - run: node scripts/build-projects.mjs
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add products.html sitemap.xml robots.txt
-          git diff --cached --quiet || (git commit -m "Update catalogue pages" && git push)
+          git add -A products.html projects.html projects sitemap.xml robots.txt
+          git diff --cached --quiet || (git commit -m "Update catalogue and project pages" && git push)
