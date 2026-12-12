@@ -132,6 +132,7 @@ footer a{color:#fff}
 .th{display:flex;gap:8px;overflow-x:auto}.th img{width:72px;height:54px;object-fit:cover;border:2px solid transparent;border-radius:4px;cursor:pointer;flex:none}.th img.on{border-color:var(--flame)}
 #pd h3{font-size:34px}#pd p{margin:0;color:#D5DBDF}#pd dl{margin:0}
 
+a.pc{display:block;text-decoration:none}
 /* ---- kitchen planning + fabrication sections ---- */
 #planning,#fabrication{padding:56px 0;scroll-margin-top:70px}
 .svt{max-width:64ch;color:#CBD1D6;font-size:18px}
@@ -171,7 +172,7 @@ footer a{color:#fff}
   <ul class="cov rv" id="cov"></ul>
 </div></section>
 
-<section id="work" data-bg="work" hidden><div class="w"><h2 id="wt"></h2><p id="wp" style="max-width:60ch;color:#CBD1D6"></p><div id="wf"></div><div class="pj" id="pj"></div></div></section>
+<section id="work" data-bg="work" hidden><div class="w"><h2 id="wt"></h2><p id="wp" style="max-width:60ch;color:#CBD1D6"></p><div id="wf"></div><div class="pj" id="pj"></div><p class="more"><a class="btn" id="allprojects" href="projects.html" hidden>See all projects</a></p></div></section>
 
 <section id="planning" data-bg="plan" hidden><div class="w">
   <h2 id="plant"></h2><p id="planx" class="svt"></p>
@@ -200,7 +201,7 @@ footer a{color:#fff}
 </div></div></section>
 
 <dialog id="pd" aria-label="Project details"></dialog>
-<footer><span id="ft"></span> | <a href="catalogue.html">Catalogue</a> | <a href="products.html">All products</a></footer>
+<footer><span id="ft"></span> | <a href="catalogue.html">Catalogue</a> | <a href="products.html">All products</a> <a href="projects.html" id="fprojects" hidden>| All projects</a></footer>
 
 <script src="config.js"></script>
 <script>
@@ -289,12 +290,12 @@ function pick(){
 let tk=false;addEventListener("scroll",()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{tk=false;pick()})},{passive:true});addEventListener("resize",pick);
 
 /* ---- projects ---- */
-let PJ=[],pf="",pi=0;
+let PJ=[],pf="",pi=0,PAGES=new Set();
 function svcProjects(){[["plan","planning","Recent kitchen plans"],["fab","fabrication","Recent fabrication work"]].forEach(([k,s,h])=>{
   const l=PJ.map((x,i)=>({x,i})).filter(o=>o.x.service===s||o.x.service==="both");
   $("#"+k+"p").innerHTML=l.length?`<h3>${h}</h3><div class="pj mini">${l.map(({x,i})=>pcard(x,i)).join("")}</div>`:"";rv($("#"+k+"p"))})}
 function pcard(x,i){const im=x.images||[],m=[x.location,x.year].filter(Boolean).join(" · ");
-    return `<button type="button" class="pc rv" data-i="${i}">${im[0]?`<img loading="lazy" src="${esc(th(im[0]))}" data-f="${esc(im[0])}" onerror="this.onerror=null;this.src=this.dataset.f" alt="${esc(x.title)}">`:`<span class="pl">${esc(x.title.charAt(0))}</span>`}${x.kind?`<span class="pk">${esc(x.kind)}</span>`:""}${im.length>1?`<span class="pn">${im.length} photos</span>`:""}<span class="pi"><b>${esc(x.title)}</b>${m?`<span>${esc(m)}</span>`:""}<em>View project &rarr;</em></span></button>`}
+    const lk=PAGES.has(x.slug);return `<${lk?`a href="projects/${esc(x.slug)}.html"`:'button type="button"'} class="pc rv" data-i="${i}">${im[0]?`<img loading="lazy" src="${esc(th(im[0]))}" data-f="${esc(im[0])}" onerror="this.onerror=null;this.src=this.dataset.f" alt="${esc(x.title)}">`:`<span class="pl">${esc(x.title.charAt(0))}</span>`}${x.kind?`<span class="pk">${esc(x.kind)}</span>`:""}${im.length>1?`<span class="pn">${im.length} photos</span>`:""}<span class="pi"><b>${esc(x.title)}</b>${m?`<span>${esc(m)}</span>`:""}<em>View project &rarr;</em></span></${lk?"a":"button"}>`}
 function pjDraw(){
   const kinds=[...new Set(PJ.map(x=>(x.kind||"").trim()).filter(Boolean))];
   $("#wf").innerHTML=kinds.length>1?[""].concat(kinds).map(k=>`<button type="button" data-f="${esc(k)}" class="${k===pf?"on":""}">${k?esc(k):"All"}</button>`).join(""):"";
@@ -311,7 +312,7 @@ function setCap(){const l=((PJ[pi]||{}).image_labels||[])[pim]||"",c=$("#pdl");i
 function capInit(){const m=$("#pd .pm");if(!m)return;const c=document.createElement("span");c.className="cap";c.id="pdl";m.appendChild(c);setCap();const lb=(PJ[pi]||{}).image_labels||[];document.querySelectorAll("#pd .th img").forEach((t,k)=>{if(lb[k])t.title=lb[k]})}
 function pShow(k){const im=(PJ[pi]||{}).images||[];if(im.length<2)return;pim=(k+im.length)%im.length;$("#pdb").src=im[pim];$("#pdc").textContent=`${pim+1} / ${im.length}`;document.querySelectorAll("#pd .th img").forEach((t,j)=>t.classList.toggle("on",j===pim));setCap()}
 document.addEventListener("click",e=>{
-  const t=e.target,c=t.closest&&t.closest(".pc");if(c)return pOpen(+c.dataset.i);
+  const t=e.target,c=t.closest&&t.closest(".pc");if(c){if(c.tagName==="A")return;return pOpen(+c.dataset.i)}
   if(t.closest&&t.closest("#wf")&&t.dataset.f!=null){pf=t.dataset.f;return pjDraw()}
   if(t.id==="pdx"||t===$("#pd"))return $("#pd").close();
   if(t.dataset.s)return pShow(pim+ +t.dataset.s);
@@ -326,7 +327,7 @@ rv(document);apply();
 (async()=>{
   if(!CFG.SUPABASE_URL)return tiles();
   api("settings","select=*").then(rows=>{S={};rows.forEach(r=>S[r.key]=r.value);try{localStorage.setItem("khs1",JSON.stringify(S))}catch(e){}apply()}).catch(()=>{});
-  pages("projects","select=*&order=sort,created_at.desc").then(r=>{PJ=r.filter(x=>x.active!==false);if(!PJ.length)return;$("#work").hidden=false;$("#nwork").hidden=false;pjDraw();svcProjects();pick()}).catch(()=>{});
+  Promise.all([pages("projects","select=*&order=sort,created_at.desc"),fetch("projects/index.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([r,ix])=>{PAGES=new Set((ix&&ix.pages)||[]);if(PAGES.size){$("#allprojects").hidden=false;$("#fprojects").hidden=false}PJ=r.filter(x=>x.active!==false);if(!PJ.length)return;$("#work").hidden=false;$("#nwork").hidden=false;pjDraw();svcProjects();pick()}).catch(()=>{});
   try{tiles(...await Promise.all([pages("categories","select=*&order=sort,name,id"),pages("products","select=category_id&order=id")]))}catch(e){tiles()}
 })();
 </script>
