@@ -180,6 +180,7 @@ th:first-child,td:first-child{width:34px}th:first-child input,td:first-child inp
 <dialog id="pdlg"><form class="f" id="pform" method="dialog">
   <h2 id="pj_h">Project</h2>
   <label for="pj_title">Project name</label><input id="pj_title" required placeholder="e.g. Sunrise Beach Hotel kitchen">
+  <label for="pj_slug">Page address</label><input id="pj_slug" placeholder="made from the title" autocomplete="off"><p class="hint">Letters, numbers and hyphens only. This becomes the project page link, so changing it later changes the link.</p>
   <div class="two"><div><label for="pj_kind">Type</label><input id="pj_kind" list="pkinds" placeholder="Hotel, Bakery, Restaurant..."><datalist id="pkinds"></datalist></div><div><label for="pj_client">Client (optional)</label><input id="pj_client"></div></div>
   <div class="two"><div><label for="pj_loc">Location</label><input id="pj_loc" placeholder="Galle"></div><div><label for="pj_year">Year</label><input id="pj_year" placeholder="2025"></div></div>
   <label for="pj_service">Show this project in</label><select id="pj_service"><option value="">Projects section only</option><option value="planning">Kitchen planning</option><option value="fabrication">Equipment fabrication</option><option value="both">Kitchen planning and fabrication</option></select><datalist id="plabels"><option value="2D layout"><option value="3D render"><option value="Drawing"><option value="Workshop"><option value="Installation"><option value="Finished kitchen"></datalist>
@@ -504,6 +505,9 @@ $("#sreset").onclick=async()=>{
 /* ---- company page: save + projects ---- */
 $("#wsave").onclick=()=>$("#ssave").click();
 let projs=[],pcur=null,pimgs=[],plabels=[],pgone=[];
+const mkSlug=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"");
+$("#pj_title").addEventListener("input",()=>{const s=$("#pj_slug");if(s.dataset.auto==="1")s.value=mkSlug($("#pj_title").value)});
+$("#pj_slug").addEventListener("input",()=>{$("#pj_slug").dataset.auto="0"});
 const SV={planning:"Kitchen planning",fabrication:"Fabrication",both:"Planning + fabrication"};
 async function loadProj(){
   const r=await sb.from("projects").select("*").order("sort").order("created_at",{ascending:false});
@@ -517,7 +521,7 @@ function drawPimgs(){$("#pj_imgs").innerHTML=pimgs.map((u,i)=>`<div><img src="${
 function openProj(id){
   pcur=id?projs.find(p=>p.id===id):null;pgone=[];const p=pcur||{title:"",client:"",kind:"",location:"",year:"",description:"",images:[],sort:projs.length,active:true};
   $("#pj_h").textContent=pcur?"Edit project":"Add project";
-  $("#pj_title").value=p.title;$("#pj_kind").value=p.kind||"";$("#pj_client").value=p.client||"";$("#pj_loc").value=p.location||"";$("#pj_year").value=p.year||"";$("#pj_desc").value=p.description||"";$("#pj_sort").value=p.sort??0;$("#pj_active").value=p.active?"1":"0";
+  $("#pj_title").value=p.title;$("#pj_slug").value=p.slug||(pcur?mkSlug(p.title):"");$("#pj_slug").dataset.auto=pcur?"0":"1";$("#pj_kind").value=p.kind||"";$("#pj_client").value=p.client||"";$("#pj_loc").value=p.location||"";$("#pj_year").value=p.year||"";$("#pj_desc").value=p.description||"";$("#pj_sort").value=p.sort??0;$("#pj_active").value=p.active?"1":"0";
   $("#pkinds").innerHTML=[...new Set(["Hotel","Bakery","Restaurant","Cafe","Kitchen interior"].concat(projs.map(x=>x.kind).filter(Boolean)))].map(k=>`<option value="${esc(k)}">`).join("");
   pimgs=[...(p.images||[])];plabels=pimgs.map((_,i)=>(p.image_labels||[])[i]||"");$("#pj_service").value=p.service||"";$("#pj_files").value="";drawPimgs();$("#pj_del").hidden=!pcur;$("#pdlg").showModal();
 }
@@ -535,7 +539,10 @@ $("#pj_files").onchange=async e=>{
 };
 $("#pform").onsubmit=async e=>{
   e.preventDefault();$("#pj_save").disabled=true;
-  const row={title:$("#pj_title").value.trim(),kind:$("#pj_kind").value.trim(),client:$("#pj_client").value.trim(),location:$("#pj_loc").value.trim(),year:$("#pj_year").value.trim(),description:$("#pj_desc").value.trim(),sort:+$("#pj_sort").value||0,active:$("#pj_active").value==="1",images:pimgs,service:$("#pj_service").value,image_labels:pimgs.map((_,i)=>plabels[i]||"")};
+  let slug=mkSlug($("#pj_slug").value)||mkSlug($("#pj_title").value)||"project-"+Math.random().toString(36).slice(2,8);
+  const taken=new Set(projs.filter(x=>!pcur||x.id!==pcur.id).map(x=>x.slug)),want=slug;let n=2;while(taken.has(slug))slug=want+"-"+n++;
+  if(slug!==want)say("That page address was already used, so it was saved as "+slug);
+  const row={slug,title:$("#pj_title").value.trim(),kind:$("#pj_kind").value.trim(),client:$("#pj_client").value.trim(),location:$("#pj_loc").value.trim(),year:$("#pj_year").value.trim(),description:$("#pj_desc").value.trim(),sort:+$("#pj_sort").value||0,active:$("#pj_active").value==="1",images:pimgs,service:$("#pj_service").value,image_labels:pimgs.map((_,i)=>plabels[i]||"")};
   const {error}=pcur?await sb.from("projects").update(row).eq("id",pcur.id):await sb.from("projects").insert(row);
   $("#pj_save").disabled=false;if(error)return fail(error);
   await rmFiles(pgone.filter(Boolean));$("#pdlg").close();await loadProj();say("Project saved");
